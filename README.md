@@ -9,12 +9,14 @@ API REST para gerenciamento de clientes, produtos, categorias, pedidos, itens de
 - JWT e BCrypt
 - PostgreSQL e Flyway
 - Maven
+- Docker e Docker Compose
 
 ## Requisitos
 
 - JDK 17
 - Maven
 - PostgreSQL
+- Docker e Docker Compose (para executar com containers)
 
 ## Configuração e execução
 
@@ -38,6 +40,21 @@ Para executar os testes:
 
 ```bash
 mvn test
+```
+
+## Execução com Docker
+
+O `Dockerfile` e o `compose.yaml` sobem a API e o PostgreSQL juntos. Crie um arquivo `.env` na raiz com `DB_USER`, `DB_PASSWORD` e `JWT_SECRET` e execute:
+
+```bash
+docker compose up --build
+```
+
+A API fica disponível em `http://localhost:8080`, e o Flyway aplica as migrations na primeira inicialização. Para parar:
+
+```bash
+docker compose down      # mantém os dados do banco
+docker compose down -v   # apaga os dados do banco
 ```
 
 ## Autenticação
@@ -73,6 +90,9 @@ As listagens aceitam paginação com `page`, `size` e `sort`. As permissões por
 ## Estrutura
 
 ```text
+Dockerfile        # Imagem da API
+compose.yaml      # API + PostgreSQL
+
 src/main/java/ecom/merce/ecommerce/
 ├── config/              # Segurança e JWT
 ├── domain/              # Serviços, repositórios, enums e exceções
