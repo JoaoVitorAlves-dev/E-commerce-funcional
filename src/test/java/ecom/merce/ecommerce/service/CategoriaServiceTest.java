@@ -9,6 +9,7 @@ import ecom.merce.ecommerce.entity.Categoria;
 import ecom.merce.ecommerce.mapper.CategoriaMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -100,6 +101,30 @@ public class CategoriaServiceTest {
             verify(categoriaRepository, times(1)).save(categoria);
         }
 
+    }
+
+    @Test
+    void deletar_por_id() {
+
+        Categoria categoria = new Categoria(1L, "category");
+
+        when(categoriaRepository.findById(1L)).thenReturn(Optional.of(categoria));
+
+        when(produtoRepository.existsByCategoriaId(1L)).thenReturn(false);
+
+        service.deletarPorId(1L);
+
+        ArgumentCaptor<Categoria> captor = ArgumentCaptor.forClass(Categoria.class);
+
+        verify(categoriaRepository).delete(captor.capture());
+
+        Categoria value = captor.getValue();
+
+        assertEquals(categoria, value);
+        assertEquals(1L, value.getId());
+        assertEquals("category", value.getNome());
+        verify(categoriaRepository, times(1)).findById(1L);
+        verify(produtoRepository, times(1)).existsByCategoriaId(1L);
     }
 
 }
