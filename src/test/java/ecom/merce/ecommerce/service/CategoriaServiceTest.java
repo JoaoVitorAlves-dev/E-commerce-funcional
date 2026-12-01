@@ -1,5 +1,6 @@
 package ecom.merce.ecommerce.service;
 
+import ecom.merce.ecommerce.domain.exceptions.IdNotFoundException;
 import ecom.merce.ecommerce.domain.repository.CategoriaRepository;
 import ecom.merce.ecommerce.domain.repository.ProdutoRepository;
 import ecom.merce.ecommerce.domain.service.CategoriaService;
@@ -14,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Optional;
@@ -32,14 +34,14 @@ public class CategoriaServiceTest {
     private CategoriaService service;
 
     @Test
-    void buscarPorId() {
+    void buscarPorId_valido() {
         Categoria categoria = new Categoria(1L, "Category");
 
         when(categoriaRepository.findById(1L)).thenReturn(Optional.of(categoria));
 
         CategoriaResponse response = new CategoriaResponse(1L, "Category");
 
-        try(MockedStatic<CategoriaMapper> mocked = mockStatic(CategoriaMapper.class)) {
+        try (MockedStatic<CategoriaMapper> mocked = mockStatic(CategoriaMapper.class)) {
             service.buscarPorId(1L);
 
             mocked.when(() -> CategoriaMapper.toDTO(categoria)).thenReturn(response);
@@ -50,14 +52,24 @@ public class CategoriaServiceTest {
     }
 
     @Test
+    void buscarPorId_invalido() {
+        when(categoriaRepository.findById(99L)).thenReturn(Optional.empty());
+
+        IdNotFoundException ex = assertThrows(IdNotFoundException.class, () -> service.buscarPorId(99L));
+
+        assertEquals("ID Não existe", ex.getMessage());
+        verify(categoriaRepository, times(1)).findById(99L);
+    }
+
+    @Test
     void adicionar_categoria() {
         CategoriaRequest categoria = new CategoriaRequest("Category");
 
-        Categoria categoria1 = new Categoria( 1L, "Category");
+        Categoria categoria1 = new Categoria(1L, "Category");
 
         CategoriaResponse resposta = new CategoriaResponse(1L, "Category");
 
-        try(MockedStatic<CategoriaMapper> mocked = mockStatic(CategoriaMapper.class)) {
+        try (MockedStatic<CategoriaMapper> mocked = mockStatic(CategoriaMapper.class)) {
 
             mocked.when(() -> CategoriaMapper.toEntity(categoria)).thenReturn(categoria1);
 
@@ -84,7 +96,7 @@ public class CategoriaServiceTest {
 
         CategoriaRequest request = new CategoriaRequest("Cavaleiro");
 
-        CategoriaResponse resposta = new CategoriaResponse(1L,"Cavaleiro");
+        CategoriaResponse resposta = new CategoriaResponse(1L, "Cavaleiro");
 
         try (MockedStatic<CategoriaMapper> mocked = mockStatic(CategoriaMapper.class)) {
 
