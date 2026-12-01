@@ -161,4 +161,18 @@ public class CategoriaServiceTest {
         verify(categoriaRepository, times(1)).findById(99L);
     }
 
+    @Test
+    void deletar_por_id_exists_by_categoria_id() {
+        Categoria categoria = new Categoria(1L, "Cadete");
+
+        when(categoriaRepository.findById(1L)).thenReturn(Optional.of(categoria));
+        when(produtoRepository.existsByCategoriaId(1L)).thenReturn(true);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.deletarPorId(1L));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
+        verify(categoriaRepository).findById(1L);
+        verify(produtoRepository).existsByCategoriaId(1L);
+    }
+
 }
