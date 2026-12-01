@@ -37,11 +37,12 @@ public class CategoriaService {
     }
 
     public CategoriaResponse atualizarPorId(Long id, CategoriaRequest categoriaRequest) {
-        categoriaRepository.findById(id).orElseThrow(() -> new IdNotFoundException("ID Não existe"));
-        Categoria entity = CategoriaMapper.toEntity(categoriaRequest);
-        entity.setId(id);
-        Categoria save = categoriaRepository.save(entity);
-        return CategoriaMapper.toDTO(save);
+        Categoria categoria = categoriaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Not found"));
+
+        categoria.setNome(categoriaRequest.nome());
+
+        return CategoriaMapper.toDTO(categoriaRepository.save(categoria));
     }
 
     public void deletarPorId(Long id) {
