@@ -8,6 +8,7 @@ import ecom.merce.ecommerce.dto.request.CategoriaRequest;
 import ecom.merce.ecommerce.dto.response.CategoriaResponse;
 import ecom.merce.ecommerce.entity.Categoria;
 import ecom.merce.ecommerce.mapper.CategoriaMapper;
+import org.checkerframework.checker.units.qual.C;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -57,7 +58,7 @@ public class CategoriaServiceTest {
 
         IdNotFoundException ex = assertThrows(IdNotFoundException.class, () -> service.buscarPorId(99L));
 
-        assertEquals("ID Não existe", ex.getMessage());
+        assertEquals("ID não encontrado", ex.getMessage());
         verify(categoriaRepository, times(1)).findById(99L);
     }
 
@@ -85,7 +86,6 @@ public class CategoriaServiceTest {
             mocked.verify(() -> CategoriaMapper.toDTO(categoria1));
             verify(categoriaRepository, times(1)).save(categoria1);
         }
-
     }
 
     @Test
@@ -112,7 +112,18 @@ public class CategoriaServiceTest {
             verify(categoriaRepository, times(1)).findById(1L);
             verify(categoriaRepository, times(1)).save(categoria);
         }
+    }
 
+    @Test
+    void atualizar_por_id_invalido() {
+        CategoriaRequest request = new CategoriaRequest("Cavaleiro");
+
+        when(categoriaRepository.findById(99L)).thenReturn(Optional.empty());
+
+        IdNotFoundException ex = assertThrows(IdNotFoundException.class, () -> service.atualizarPorId(99L, request));
+
+        assertEquals("ID não encontrado", ex.getMessage());
+        verify(categoriaRepository, times(1)).findById(99L);
     }
 
     @Test

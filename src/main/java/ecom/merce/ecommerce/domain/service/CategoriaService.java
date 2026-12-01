@@ -27,7 +27,7 @@ public class CategoriaService {
     }
 
     public CategoriaResponse buscarPorId(Long id) {
-        Categoria categoria = categoriaRepository.findById(id).orElseThrow(() -> new IdNotFoundException("ID Não existe"));
+        Categoria categoria = categoriaRepository.findById(id).orElseThrow(() -> new IdNotFoundException("ID não encontrado"));
         return CategoriaMapper.toDTO(categoria);
     }
 
@@ -38,7 +38,7 @@ public class CategoriaService {
 
     public CategoriaResponse atualizarPorId(Long id, CategoriaRequest categoriaRequest) {
         Categoria categoria = categoriaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Not found"));
+                .orElseThrow(() -> new IdNotFoundException("ID não encontrado"));
 
         categoria.setNome(categoriaRequest.nome());
 
