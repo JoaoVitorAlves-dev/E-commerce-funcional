@@ -8,7 +8,6 @@ import ecom.merce.ecommerce.dto.request.CategoriaRequest;
 import ecom.merce.ecommerce.dto.response.CategoriaResponse;
 import ecom.merce.ecommerce.entity.Categoria;
 import ecom.merce.ecommerce.mapper.CategoriaMapper;
-import org.checkerframework.checker.units.qual.C;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -16,11 +15,13 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -89,7 +90,7 @@ public class CategoriaServiceTest {
     }
 
     @Test
-    void atualizar_por_id() {
+    void atualizar_por_id_valido() {
         Categoria categoria = new Categoria(1L, "cavalo");
 
         when(categoriaRepository.findById(1L)).thenReturn(Optional.of(categoria));
@@ -127,7 +128,7 @@ public class CategoriaServiceTest {
     }
 
     @Test
-    void deletar_por_id() {
+    void deletar_por_id_valido() {
 
         Categoria categoria = new Categoria(1L, "category");
 
@@ -148,6 +149,16 @@ public class CategoriaServiceTest {
         assertEquals("category", value.getNome());
         verify(categoriaRepository, times(1)).findById(1L);
         verify(produtoRepository, times(1)).existsByCategoriaId(1L);
+    }
+
+    @Test
+    void deletar_por_id_invalido() {
+        when(categoriaRepository.findById(99L)).thenReturn(Optional.empty());
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> service.deletarPorId(99L));
+
+        assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
+        verify(categoriaRepository, times(1)).findById(99L);
     }
 
 }
